@@ -6,6 +6,7 @@ import bookingsRouter from "./bookings";
 import profileRouter from "./profile";
 import trackingRouter from "./tracking";
 import navigationRouter from "./navigation";
+import foodRouter from "./food";
 
 const router = Router();
 
@@ -23,5 +24,6 @@ router.use("/bookings", bookingsRouter);
 router.use("/profile", profileRouter);
 router.use("/tracking", trackingRouter);
 router.use("/navigation", navigationRouter);
+router.use("/food", foodRouter);
 
 export default router;
