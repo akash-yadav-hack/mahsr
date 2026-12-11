@@ -10,6 +10,25 @@
     "lint": "eslint src"
   },
   "dependencies": {
-    "@mahsr/shared": "workspace:*"
+    "@hookform/resolvers": "^7.0.13",
+    "@mahsr/shared": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
+    "better-auth": "^1.7.30",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.90.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "socket.io-client": "^4.8.4",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5"
   }
 }
