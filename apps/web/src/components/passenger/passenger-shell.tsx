@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Accessibility,
   Bot,
@@ -14,7 +14,7 @@ import {
   User,
   Utensils,
 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 import { cn } from "@/lib/utils";
 
 const passengerNav = [
@@ -31,15 +31,9 @@ const passengerNav = [
 
 export function PassengerShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { data: session, isPending } = authClient.useSession();
+  const { user, isLoading, logout } = useAuth();
 
-  const handleSignOut = async () => {
-    await authClient.signOut();
-    router.push("/login");
-  };
-
-  if (isPending) {
+  if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
         Loading passenger workspace...
@@ -56,7 +50,7 @@ export function PassengerShell({ children }: { children: React.ReactNode }) {
               Passenger Portal
             </p>
             <p className="mt-1 truncate text-sm font-semibold text-slate-900">
-              {session?.user?.name ?? "Guest Passenger"}
+              {user?.name ?? "Guest Passenger"}
             </p>
           </div>
           <nav className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
@@ -81,7 +75,7 @@ export function PassengerShell({ children }: { children: React.ReactNode }) {
           </nav>
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={logout}
             className="mt-4 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
           >
             <LogOut className="h-4 w-4" />

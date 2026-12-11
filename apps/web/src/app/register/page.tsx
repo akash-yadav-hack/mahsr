@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
+import { useAuth } from "@/components/auth-provider";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Full name is required"),
@@ -18,6 +19,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { setAuthUser, refreshSession } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -29,7 +31,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterForm) => {
     setServerError(null);
-    const { error } = await authClient.signUp.email({
+    const { data: resData, error } = await authClient.signUp.email({
       name: data.name,
       email: data.email,
       password: data.password,
@@ -40,6 +42,14 @@ export default function RegisterPage() {
       return;
     }
 
+    if (resData?.user) {
+      setAuthUser({
+        id: resData.user.id,
+        name: resData.user.name,
+        email: resData.user.email,
+      });
+    }
+    await refreshSession();
     router.push("/dashboard");
   };
 

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { io, type Socket } from "socket.io-client";
+import { AuthProvider } from "./auth-provider";
 
 const SocketContext = createContext<Socket | null>(null);
 
@@ -40,7 +41,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>
+      <AuthProvider>
+        <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
