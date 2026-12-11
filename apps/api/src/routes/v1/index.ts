@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { APP_NAME } from "@mahsr/shared";
 import dashboardRouter from "./dashboard";
+import trainsRouter from "./trains";
+import bookingsRouter from "./bookings";
 
 const router = Router();
 
@@ -13,5 +15,7 @@ router.get("/health", (_req, res) => {
 });
 
 router.use("/dashboard", dashboardRouter);
+router.use("/trains", trainsRouter);
+router.use("/bookings", bookingsRouter);
 
 export default router;
