@@ -14,6 +14,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/components/auth-provider";
 
 interface DashboardResponse {
   upcomingBooking: {
@@ -50,9 +51,12 @@ const quickActions = [
 ];
 
 export default function PassengerDashboardPage() {
+  const { user, isLoading: authLoading } = useAuth();
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => apiFetch<DashboardResponse>("/dashboard"),
+    enabled: !!user && !authLoading,
+    retry: false,
   });
 
   return (
@@ -78,15 +82,27 @@ export default function PassengerDashboardPage() {
         ))}
       </div>
 
-      {isLoading && (
+      {(authLoading || isLoading) && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
           Loading your dashboard...
         </div>
       )}
 
-      {error && (
+      {!authLoading && !user && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Sign in to view your live bookings and notifications, or start by booking a demo ticket.
+          Please{" "}
+          <Link href="/login" className="font-semibold underline">
+            sign in
+          </Link>{" "}
+          to view your live bookings and notifications.
+        </div>
+      )}
+
+      {user && error && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          {error instanceof Error && /failed to fetch|network|fetch/i.test(error.message)
+            ? "Cannot connect to the API server. Make sure the backend is running on http://localhost:4000 (pnpm dev)."
+            : "Could not load your dashboard right now. Please try again."}
         </div>
       )}
 

@@ -23,6 +23,15 @@ const STORAGE_KEY = "mahsr_auth_user";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function toAuthUser(user: { id: string; name: string; email: string; role?: string | null }): AuthUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role ?? "passenger",
+  };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { data: session, isPending, refetch } = authClient.useSession();
@@ -47,12 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isPending) return;
     if (session?.user) {
-      const nextUser: AuthUser = {
-        id: session.user.id,
-        name: session.user.name,
-        email: session.user.email,
-        role: (session.user as { role?: string }).role ?? "passenger",
-      };
+      const nextUser = toAuthUser(session.user as { id: string; name: string; email: string; role?: string | null });
       setUser(nextUser);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
@@ -60,6 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // ignore
       }
     } else if (hydrated) {
+      // No server session: clear any stale local cache so protected pages don't think we're logged in
       setUser(null);
       try {
         localStorage.removeItem(STORAGE_KEY);

@@ -17,6 +17,16 @@ const registerSchema = z.object({
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+
+function friendlyAuthError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(err.message)) {
+    return `Cannot connect to the server at ${API_BASE_URL}. Make sure the backend API is running (pnpm dev) and try again.`;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const { setAuthUser, refreshSession } = useAuth();
@@ -31,26 +41,31 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterForm) => {
     setServerError(null);
-    const { data: resData, error } = await authClient.signUp.email({
-      name: data.name,
-      email: data.email,
-      password: data.password,
-    });
-
-    if (error) {
-      setServerError(error.message ?? "Registration failed");
-      return;
-    }
-
-    if (resData?.user) {
-      setAuthUser({
-        id: resData.user.id,
-        name: resData.user.name,
-        email: resData.user.email,
+    try {
+      const { data: resData, error } = await authClient.signUp.email({
+        name: data.name,
+        email: data.email,
+        password: data.password,
       });
+
+      if (error) {
+        setServerError(error.message ?? "Registration failed");
+        return;
+      }
+
+      if (resData?.user) {
+        setAuthUser({
+          id: resData.user.id,
+          name: resData.user.name,
+          email: resData.user.email,
+          role: (resData.user as { role?: string }).role ?? "passenger",
+        });
+      }
+      await refreshSession();
+      router.push("/dashboard");
+    } catch (err) {
+      setServerError(friendlyAuthError(err, "Could not register. Please try again."));
     }
-    await refreshSession();
-    router.push("/dashboard");
   };
 
   return (

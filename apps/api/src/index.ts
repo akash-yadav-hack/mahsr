@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./load-env";
 import { createServer } from "node:http";
 import express from "express";
 import cors from "cors";
@@ -14,12 +14,17 @@ import v1Router from "./routes/v1";
 const app = express();
 const httpServer = createServer(app);
 const port = Number(process.env.PORT ?? 4000);
+const corsOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+const corsOrigin = corsOrigins.length === 1 ? corsOrigins[0]! : corsOrigins;
 
 // Security & CORS
 app.use(helmet());
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN ?? "http://localhost:3000",
+    origin: corsOrigin,
     credentials: true,
   })
 );

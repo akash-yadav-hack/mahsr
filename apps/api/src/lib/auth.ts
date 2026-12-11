@@ -3,7 +3,22 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "../db";
 import * as schema from "../db/schema";
 
+const authSecret = process.env.BETTER_AUTH_SECRET;
+if (!authSecret) {
+  throw new Error(
+    "BETTER_AUTH_SECRET is missing. Set it in .env (see .env.example) before starting the API."
+  );
+}
+
+const baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:4000";
+const trustedOrigins = (process.env.CORS_ORIGIN ?? "http://localhost:3000")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 export const auth = betterAuth({
+  baseURL,
+  secret: authSecret,
   database: drizzleAdapter(db, {
     provider: "pg",
     schema: {
@@ -30,5 +45,5 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: [process.env.CORS_ORIGIN ?? "http://localhost:3000"],
+  trustedOrigins,
 });

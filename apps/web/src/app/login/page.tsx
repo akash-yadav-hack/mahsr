@@ -16,6 +16,16 @@ const loginSchema = z.object({
 
 type LoginForm = z.infer<typeof loginSchema>;
 
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
+
+function friendlyAuthError(err: unknown, fallback: string): string {
+  if (err instanceof TypeError && /failed to fetch|networkerror|load failed/i.test(err.message)) {
+    return `Cannot connect to the server at ${API_BASE_URL}. Make sure the backend API is running (pnpm dev) and try again.`;
+  }
+  if (err instanceof Error && err.message) return err.message;
+  return fallback;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { setAuthUser, refreshSession } = useAuth();
@@ -30,25 +40,30 @@ export default function LoginPage() {
 
   const onSubmit = async (data: LoginForm) => {
     setServerError(null);
-    const { data: resData, error } = await authClient.signIn.email({
-      email: data.email,
-      password: data.password,
-    });
-
-    if (error) {
-      setServerError(error.message ?? "Invalid email or password");
-      return;
-    }
-
-    if (resData?.user) {
-      setAuthUser({
-        id: resData.user.id,
-        name: resData.user.name,
-        email: resData.user.email,
+    try {
+      const { data: resData, error } = await authClient.signIn.email({
+        email: data.email,
+        password: data.password,
       });
+
+      if (error) {
+        setServerError(error.message ?? "Invalid email or password");
+        return;
+      }
+
+      if (resData?.user) {
+        setAuthUser({
+          id: resData.user.id,
+          name: resData.user.name,
+          email: resData.user.email,
+          role: (resData.user as { role?: string }).role ?? "passenger",
+        });
+      }
+      await refreshSession();
+      router.push("/dashboard");
+    } catch (err) {
+      setServerError(friendlyAuthError(err, "Could not sign in. Please try again."));
     }
-    await refreshSession();
-    router.push("/dashboard");
   };
 
   return (
@@ -79,7 +94,7 @@ export default function LoginPage() {
               {...register("password")}
               type="password"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              placeholder="••••••••"
+              placeholder="Enter your password"
             />
             {errors.password && (
               <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
