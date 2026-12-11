@@ -8,6 +8,7 @@ import trackingRouter from "./tracking";
 import navigationRouter from "./navigation";
 import foodRouter from "./food";
 import assistanceRouter from "./assistance";
+import copilotRouter from "./copilot";
 
 const router = Router();
 
@@ -27,5 +28,6 @@ router.use("/tracking", trackingRouter);
 router.use("/navigation", navigationRouter);
 router.use("/food", foodRouter);
 router.use("/assistance", assistanceRouter);
+router.use("/copilot", copilotRouter);
 
 export default router;
