@@ -5,6 +5,7 @@ import trainsRouter from "./trains";
 import bookingsRouter from "./bookings";
 import profileRouter from "./profile";
 import trackingRouter from "./tracking";
+import navigationRouter from "./navigation";
 
 const router = Router();
 
@@ -21,5 +22,6 @@ router.use("/trains", trainsRouter);
 router.use("/bookings", bookingsRouter);
 router.use("/profile", profileRouter);
 router.use("/tracking", trackingRouter);
+router.use("/navigation", navigationRouter);
 
 export default router;
