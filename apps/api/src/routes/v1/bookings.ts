@@ -107,4 +107,33 @@ router.patch("/:id/cancel", requireAuth, async (req: AuthenticatedRequest, res) 
   }
 });
 
+router.post("/verify-qr", async (req, res) => {
+  try {
+    const { pnr } = req.body as { pnr?: string };
+    if (!pnr) {
+      res.status(400).json({ valid: false, error: "PNR is required" });
+      return;
+    }
+
+    const [booking] = await db.select().from(bookings).where(eq(bookings.pnr, pnr)).limit(1);
+    if (!booking || booking.status !== "confirmed") {
+      res.json({ valid: false, status: booking?.status ?? "not_found" });
+      return;
+    }
+
+    res.json({
+      valid: true,
+      booking: {
+        pnr: booking.pnr,
+        passengerName: booking.passengerName,
+        journeyDate: booking.journeyDate,
+        status: booking.status,
+      },
+    });
+  } catch (err) {
+    console.error("Verify QR error:", err);
+    res.status(500).json({ error: "Failed to verify pass" });
+  }
+});
+
 export default router;
